@@ -54,6 +54,18 @@ export function Preview({ collapsed, onExpand }: { collapsed: boolean; onExpand:
   )
   const draftSheets = useMemo(() => (draft ? sheetList(draft) : []), [draft])
   const [showAll, setShowAll] = useState(false)
+  // Na impressão, todas as folhas ficam visíveis antes: assim cada uma ajusta o
+  // conteúdo à sua altura (lib/fit.ts), o que uma folha escondida não consegue.
+  useEffect(() => {
+    const before = () => flushSync(() => setShowAll(true))
+    const after = () => setShowAll(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
   const [zoomPinned, setZoomPinnedState] = useState(() => {
     try {
       return localStorage.getItem(PIN_KEY) === '1'

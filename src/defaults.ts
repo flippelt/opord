@@ -18,6 +18,7 @@ export function defaultStamps(): StampConfig[] {
       rotate: -16,
       x: 72,
       y: 58,
+      landscape: { x: 74, y: 7 },
       page: 'cover',
       color: '#b42318',
       size: 210,
@@ -31,6 +32,7 @@ export function defaultStamps(): StampConfig[] {
       rotate: 8,
       x: 8,
       y: 78,
+      landscape: { x: 6, y: 9 },
       page: 'cover',
       color: '#b42318',
       size: 170,
@@ -934,6 +936,12 @@ export function migrateDossier(raw: unknown): Dossier | null {
   }
   d.intel = Array.isArray(incoming.intel) ? incoming.intel : emptyIntelSlots()
   d.marks.stamps = incoming.marks?.stamps?.length ? incoming.marks.stamps : defaultStamps()
+  // Dossiês de antes da posição na paisagem: os carimbos padrão ganham a dela.
+  for (const stamp of d.marks.stamps) {
+    if (stamp.landscape) continue
+    const known = defaultStamps().find((s) => s.id === stamp.id)
+    if (known?.landscape) stamp.landscape = { ...known.landscape }
+  }
   if (oldMode === 'both' || oldMode === 'center') {
     const oval = d.marks.stamps.find((s) => s.id === 'confidential')
     if (oval) oval.enabled = false

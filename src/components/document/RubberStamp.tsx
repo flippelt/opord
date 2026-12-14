@@ -1,15 +1,19 @@
+import { useContext } from 'react'
 import type { StampConfig } from '../../types'
+import { SheetOrient } from './Sheet'
 
 export function RubberStamp({ stamp, copyLabel }: { stamp: StampConfig; copyLabel?: string }) {
   const subtitle =
     stamp.id === 'copy' && copyLabel ? copyLabel : stamp.subtitle
+  const orient = useContext(SheetOrient)
+  const at = orient === 'landscape' && stamp.landscape ? stamp.landscape : stamp
   return (
     <div
       data-edit={`marks.stamp.${stamp.id}`}
       className="rubber-stamp"
       style={{
-        left: `${stamp.x}%`,
-        top: `${stamp.y}%`,
+        left: `${at.x}%`,
+        top: `${at.y}%`,
         width: stamp.size,
         color: stamp.color,
         transform: `rotate(${stamp.rotate}deg)`,
