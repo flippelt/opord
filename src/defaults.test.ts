@@ -12,6 +12,16 @@ describe('blankDossier', () => {
 })
 
 describe('migrateDossier', () => {
+  it('gives the default cover stamps their landscape position in older dossiers', () => {
+    const raw = structuredClone(defaultDossier()) as unknown as Record<string, unknown>
+    const marks = raw.marks as { stamps: { id: string; landscape?: unknown }[] }
+    for (const stamp of marks.stamps) delete stamp.landscape
+    marks.stamps.push({ id: 'custom', landscape: undefined } as never)
+    const next = migrateDossier(raw)
+    expect(next?.marks.stamps.find((s) => s.id === 'eyes')?.landscape).toEqual({ x: 6, y: 9 })
+    expect(next?.marks.stamps.find((s) => s.id === 'confidential')?.landscape).toEqual({ x: 74, y: 7 })
+    expect(next?.marks.stamps.find((s) => s.id === 'custom')?.landscape).toBeUndefined()
+  })
   it('turns the old dual watermark into diagonal text only', () => {
     const raw = structuredClone(defaultDossier()) as unknown as Record<string, unknown>
     const marks = raw.marks as { watermarkMode: string; stamps: { id: string; enabled: boolean }[] }

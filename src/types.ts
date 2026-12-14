@@ -53,6 +53,8 @@ export interface StampConfig {
   rotate: number
   x: number
   y: number
+  /** Posição na paisagem, onde a mesma porcentagem cai em outro lugar do conteúdo. Sem ela, vale x/y. */
+  landscape?: { x: number; y: number }
   page: PageId | 'all'
   color: string
   size: number
