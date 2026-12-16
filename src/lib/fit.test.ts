@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitScale, MIN_FIT } from './fit'
+import { fitScale, isLoose, MIN_FIT } from './fit'
 
 describe('fitScale', () => {
   it('não reduz o que já cabe', () => {
@@ -13,5 +13,17 @@ describe('fitScale', () => {
   })
   it('para no mínimo quando nem assim cabe', () => {
     expect(fitScale(() => false)).toBe(MIN_FIT)
+  })
+})
+
+describe('isLoose', () => {
+  it('marca d\'água, carimbos e furos (absolutos) ficam fora da medida', () => {
+    expect(isLoose('absolute')).toBe(true)
+    expect(isLoose('fixed')).toBe(true)
+  })
+  it('corpo e faixas (em fluxo) contam', () => {
+    expect(isLoose('static')).toBe(false)
+    expect(isLoose('relative')).toBe(false)
+    expect(isLoose('sticky')).toBe(false)
   })
 })
